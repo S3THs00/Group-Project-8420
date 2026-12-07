@@ -188,6 +188,25 @@ The size and complexity of OpenEMR presented the biggest challenge because the a
 
 Some assurance claims and threats identified during earlier phases of the project may also represent proposed security requirements rather than verified implementations.
 
+### Relevant CWEs
+
+- CWE-287 – Improper Authentication
+- CWE-307 – Improper Restriction of Excessive Authentication Attempts
+- CWE-208 – Observable Timing Discrepancy
+- CWE-308 – Use of Single-factor Authentication
+- CWE-294 – Authentication Bypass by Capture-Replay
+- CWE-862 – Missing Authorization
+- CWE-639 – Authorization Bypass Through User-Controlled Key
+- CWE-640 – Weak Password Recovery Mechanism for Forgotten Password
+- CWE-613 – Insufficient Session Expiration
+- CWE-384 – Session Fixation
+- CWE-1004 – Sensitive Cookie Without HttpOnly Flag
+- CWE-1275 – Sensitive Cookie with Improper SameSite Attribute
+- CWE-352 – Cross-Site Request Forgery
+- CWE-345 – Insufficient Verification of Data Authenticity
+- CWE-89 – SQL Injection
+- CWE-79 – Cross-Site Scripting
+
 ### Manual Code Review Findings
 
 #### Trey CR-01 – Patient Portal Authentication Enforcement
@@ -198,68 +217,105 @@ Some assurance claims and threats identified during earlier phases of the projec
 - **Description:** The patient portal authentication interface contains server-side authentication functionality responsible for processing patient login requests. The interface also includes a separate one-time authentication workflow that verifies CSRF tokens before processing authentication requests and records authentication events. These controls address misuse cases involving unauthorized patient account access and patient impersonation. However, the existence of primary authentication controls does not independently establish that a second authentication factor is required before access is granted.
 - **Status:** Authentication controls identified; consistent MFA enforcement requires additional verification.
 - **Potential Risk:** High
-- **Evidence:** `portal/index.php`; `AuthUtils.php`
+- **Evidence:** `portal/index.php` – Patient Portal Authentication; `AuthUtils.php` – Authentication Utilities
 
 #### Trey CR-02 – Credential Verification and Brute-Force Protection
 
 - **CWE:** CWE-287, CWE-307, CWE-208
-- **Status:** Control identified
+- **Security Requirement:** SR-01, SR-05; restriction of excessive authentication attempts
+- **Assurance Claim:** C1.1.1, C1.1.4, C1.1.5
+- **Description:** The OpenEMR authentication utility contains server-side controls for validating credentials, restricting excessive authentication attempts, and recording unsuccessful authentication events. The reviewed source code includes failed-login counters associated with IP addresses and individual accounts, including patient portal accounts. The authentication utility also implements timing-attack mitigation through `preventTimingAttack()`, which is invoked during several authentication failure conditions to reduce observable differences in response times.
+- **Status:** Credential verification, failed-login restrictions, and timing-attack mitigation controls identified; configuration and runtime effectiveness require additional verification.
 - **Potential Risk:** High
-- **Evidence:** `AuthUtils.php`
+- **Evidence:** `AuthUtils.php` – Authentication and Failed-Login Controls
 
 #### Trey CR-03 – Multifactor Authentication and Replay Protection
 
 - **CWE:** CWE-308, CWE-294
-- **Status:** Enhancement opportunity
+- **Security Requirement:** Mandatory MFA enforcement; prevention of authentication token reuse
+- **Assurance Claim:** C1.1, C1.1.2, C1.1.3
+- **Description:** The OpenEMR multifactor authentication utility contains functionality for validating time-based one-time passwords. The reviewed implementation maintains information about previously accepted authentication time intervals to prevent reuse of authentication codes. Invalid authentication attempts are rejected and recorded. OpenEMR Issue #12034 indicates that practitioner-facing MFA is not integrated into the patient portal authentication workflow and proposes native patient MFA.
+- **Status:** Existing practitioner MFA and replay-prevention controls identified; patient MFA enforcement remains an assurance gap based on available evidence.
 - **Potential Risk:** High
-- **Evidence:** `MfaUtils.php`; OpenEMR Issue #12034
+- **Evidence:** `MfaUtils.php`; OpenEMR Issue #12034 – Add Multifactor Authentication to Patient Portal
 
 #### Trey CR-04 – Authenticated Patient Portal Access
 
 - **CWE:** CWE-287, CWE-862, CWE-639
-- **Status:** Requires additional verification
+- **Security Requirement:** SR-01, SR-02
+- **Assurance Claim:** C1, C1.1
+- **Description:** The patient portal home module includes server-side session verification before providing access to patient portal functionality. The reviewed source code also generates CSRF tokens for use within the patient portal. These controls address unauthorized access, patient impersonation, and unauthorized actions through authenticated sessions. Patient-specific authorization must remain independently enforced to ensure authenticated patients cannot access records belonging to other patients.
+- **Status:** Session verification and CSRF controls identified; patient-specific authorization across all portal endpoints requires additional verification.
 - **Potential Risk:** High
-- **Evidence:** `portal/home.php`
+- **Evidence:** `portal/home.php`; `portal/verify_session.php`
 
 #### Trey CR-05 – Patient Account Recovery and One-Time Authentication
 
 - **CWE:** CWE-640, CWE-294, CWE-352
-- **Status:** Partially verified
+- **Security Requirement:** Identity verification during account recovery; prevention of authentication bypass through recovery mechanisms
+- **Assurance Claim:** C1.1.2, C1.1.3, C1.1.5
+- **Description:** The patient portal login interface contains security controls associated with one-time authentication and account-related authentication workflows. The reviewed source code includes CSRF-token verification before processing one-time authentication requests and exception handling for invalid or expired authentication tokens. Authentication errors result in an unsuccessful attempt being recorded, destruction of the associated portal session, and redirection rather than authenticated access.
+- **Status:** One-time authentication security controls identified; complete password-recovery and hardware-backed MFA recovery workflows require additional verification.
 - **Potential Risk:** High
-- **Evidence:** Patient account/recovery functionality
+- **Evidence:** `portal/index.php`; OpenEMR Issue #12034
+- **Scope adjustment:** The originally selected `portal/account/` directory could not be retrieved during the review. Existing one-time authentication functionality within `portal/index.php` was reviewed instead. This finding should not be treated as verification of the entire password-recovery implementation.
 
 #### Trey CR-06 – Session Management and Session Termination
 
 - **CWE:** CWE-613, CWE-384, CWE-1004, CWE-1275
-- **Status:** Control identified
+- **Security Requirement:** SR-04; protection of authenticated session identifiers
+- **Assurance Claim:** C1
+- **Description:** The OpenEMR session-management utility contains functionality responsible for managing and terminating application sessions. The reviewed source includes `portalSessionCookieDestroy()` for initiating destruction of patient portal sessions. Session cleanup also includes functionality for expiring session cookies and destroying active server-side sessions, while the patient portal home module retrieves a configurable session-timeout value.
+- **Status:** Session-termination controls and timeout configuration identified; server-side inactivity enforcement, session-identifier regeneration, and authentication-cookie attributes require additional verification.
 - **Potential Risk:** High
-- **Evidence:** `SessionUtil.php`
+- **Evidence:** `SessionUtil.php`; `portal/home.php`
 
 #### Trey CR-07 – Prescription Data Protection and Secure Processing
 
 - **CWE:** CWE-89, CWE-79, CWE-862
-- **Status:** Control identified
+- **Security Requirement:** SR-26; secure processing of prescription data
+- **Assurance Claim:** C1.1
+- **Description:** The OpenEMR prescription controller contains functionality for retrieving, processing, modifying, and displaying patient prescription information. Reviewed operations use parameterized SQL queries when retrieving medication information and output-encoding functions when constructing prescription content. These controls reduce SQL-injection and cross-site-scripting risks within the reviewed operations. Previous project work also referenced OpenEMR Issue #11851 concerning a missing authorization check within the electronic prescribing interface.
+- **Status:** Parameterized database queries and output-encoding controls identified; prescription-specific authorization and external pharmacy transaction authenticity require additional verification.
 - **Potential Risk:** High
-- **Evidence:** `C_Prescription.class.php`; `eRx.php`; OpenEMR Issue #11851
+- **Evidence:** `C_Prescription.class.php`; `eRx.php` lines 30–63; OpenEMR Issue #11851
 
 #### Trey CR-08 – Centralized Access Control and Authorization Enforcement
 
 - **CWE:** CWE-862, CWE-639
 - **Security Requirement:** SR-02, SR-26
 - **Assurance Claim:** C1, C1.1
-- **Description:** The OpenEMR access-control utility contains centralized functionality for determining whether authenticated users possess the permissions required to access resources and perform restricted actions. `aclCheckCore()` retrieves the authenticated user's identity from the active session when a user is not explicitly supplied, evaluates applicable permissions, and denies access when the relevant permissions cannot be established.
+- **Description:** The OpenEMR access-control utility contains centralized functionality for determining whether authenticated users possess the permissions required to access resources and perform restricted actions. `aclCheckCore()` retrieves the authenticated user's identity from the active session when a user is not explicitly supplied, evaluates applicable permissions, and denies access when the relevant permissions cannot be established. The code also evaluates individual and group-based permissions according to defined precedence rules.
 - **Status:** Centralized authorization and default-denial behavior identified; consistent enforcement across application modules and patient-specific record ownership require additional verification.
 - **Potential Risk:** High
 - **Evidence:** `AclMain.php`; OpenEMR Issue #11851
 
-### Trey Summary
+### Summary of Key Findings
+
+| Finding | CWE | Potential Risk | Status |
+|---|---|---|---|
+| Patient Portal Authentication Enforcement | CWE-287 | High | Control Identified |
+| Credential Verification and Brute-Force Protection | CWE-287, CWE-307, CWE-208 | High | Control Identified |
+| Multifactor Authentication and Replay Protection | CWE-308, CWE-294 | High | Enhancement Opportunity |
+| Authenticated Patient Portal Access | CWE-287, CWE-862, CWE-639 | High | Requires Additional Verification |
+| Patient Account Recovery and One-Time Authentication | CWE-640, CWE-294, CWE-352 | High | Partially Verified |
+| Session Management and Session Termination | CWE-613, CWE-384, CWE-1004, CWE-1275 | High | Control Identified |
+| Prescription Data Protection and Secure Processing | CWE-89, CWE-79, CWE-862 | High | Control Identified |
+| Centralized Access Control and Authorization Enforcement | CWE-862, CWE-639 | High | Control Identified |
 
 The manual review identified credential verification, brute-force protection, authentication logging, session termination, parameterized database queries, output encoding, and centralized authorization. The most significant assurance gap identified was the lack of verified MFA enforcement within the patient portal despite practitioner-facing MFA functionality.
 
-Within the hypothetical healthcare environment, unauthorized access to patient records and prescription functionality could compromise patient confidentiality, data integrity, and patient safety.
+Within the hypothetical healthcare environment, unauthorized access to patient records and prescription functionality could compromise patient confidentiality, data integrity, and patient safety. Hardware-backed MFA could reduce risks associated with compromised credentials, but it does not independently address authorization, session hijacking, account recovery, or insecure data processing.
+
+### Automated Code Scanning
+
+**Selected tools:** Semgrep and Psalm
+
+[TREY – AUTOMATED SEMGREP/PSALM RESULTS NOT YET PROVIDED]
+
+[TREY – ADD LINKS TO AUTOMATED SCAN OUTPUTS WHEN AVAILABLE]
 
 ---
-
 ## Jacob – Physician MFA
 
 ### Review Scope
