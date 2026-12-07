@@ -72,8 +72,6 @@ Another anticipated challenge was distinguishing between proposed security requi
 
 ### Review Scope
 
-**Primary contributor:** Seth Stutzman
-
 **Security scenario:** Unauthorized access, authentication, MFA, and authorization.
 
 ### Source Code Reviewed
@@ -146,8 +144,6 @@ Another anticipated challenge was distinguishing between proposed security requi
 
 ### Review Scope
 
-**Primary contributor:** Mai Abdalla
-
 [MAI – ADD REVIEW SCOPE AND OPENEMR FILES/MODULES REVIEWED]
 
 ### Manual Code Review Findings
@@ -159,8 +155,6 @@ Another anticipated challenge was distinguishing between proposed security requi
 ## Trey – Patient Authentication, MFA, Authorization, and Session Security
 
 ### Review Scope
-
-**Primary contributor:** Trey Moore
 
 **Security scenarios reviewed:**
 
@@ -320,8 +314,6 @@ Within the hypothetical healthcare environment, unauthorized access to patient r
 
 ### Review Scope
 
-**Primary contributor:** Jacob Linke
-
 [JACOB – ADD REVIEW SCOPE AND OPENEMR FILES/MODULES REVIEWED]
 
 ### Manual Code Review Findings
@@ -333,8 +325,6 @@ Within the hypothetical healthcare environment, unauthorized access to patient r
 ## Erik – External Pharmacy Prescription Exchange
 
 ### Review Scope
-
-**Primary contributor:** Erik Osmera
 
 Following the team's scenario-based code review strategy, Erik's review focused on the external pharmacy prescription exchange. The scope was derived from previous misuse cases, security requirements SR-25 through SR-30, assurance claims C1.1 through C1.4, and the threat model.
 
