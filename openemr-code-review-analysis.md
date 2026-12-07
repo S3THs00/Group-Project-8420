@@ -512,7 +512,11 @@ The team's proposed hardware-backed MFA enhancement could reduce risks associate
 
 ## Seth
 
-[SETH – DESCRIBE PLANNED OR ONGOING OPENEMR CONTRIBUTION]
+My planned contribution to OpenEMR is to support the team's proposed expansion of multi-factor authentication through hardware-backed authentication. My code review focused on OpenEMR's existing authentication, authorization, session-validation, and MFA functionality, which provides a foundation for evaluating how a hardware-backed authentication factor could be integrated securely.
+
+My contribution will focus on helping ensure that any proposed MFA enhancement works with OpenEMR's existing security controls rather than bypassing or duplicating them. This includes maintaining failed-login protections, session validation and expiration, centralized authorization checks, MFA challenge protections, and safeguards against replay of previously accepted authentication credentials.
+
+I also plan to contribute to the documentation and security validation of the proposed enhancement by using the findings from the manual code review to identify security requirements and test cases that should be considered before an upstream contribution is submitted to OpenEMR.
 
 ## Mai
 
