@@ -202,20 +202,23 @@ Areas examined include:
 
 ## Scanning Strategy
 
-[TEAM – DOCUMENT AUTOMATED CODE-SCANNING TOOLS USED AND WHY THEY WERE SELECTED]
+The team selected Semgrep and Psalm for automated code scanning of the OpenEMR codebase. These tools will supplement the team's scenario- and weakness-based manual code review by identifying potential security and code-quality issues within the selected OpenEMR source code.
 
-Potential tools currently being considered/used include:
+### Selected Automated Scanning Tools
 
-- Semgrep
-- Psalm
+- **Semgrep**
+- **Psalm**
 
 ## Automated Scanning Results
 
-[TEAM – ADD SUMMARY OF AUTOMATED SCANNING RESULTS]
+[TEAM – ADD SEMGREP RESULTS]
+
+[TEAM – ADD PSALM RESULTS]
 
 ## Tool Outputs
 
-[TEAM – ADD LINKS TO AUTOMATED CODE-SCANNING OUTPUTS]
+- **Semgrep:** [ADD LINK TO OUTPUT]
+- **Psalm:** [ADD LINK TO OUTPUT]
 
 ---
 
