@@ -82,22 +82,67 @@ The team identified CWEs relevant to the security scenarios and OpenEMR componen
 
 **Source Code Reviewed:**
 
-- [SETH – ADD REVIEWED OPENEMR FILES/MODULES]
+- `src/Common/Auth/AuthUtils.php` – Authentication, credential validation, and failed-login protections
+- `src/Common/Acl/AclMain.php` – Centralized authorization and access-control checks
+- `library/auth.inc.php` – Authentication and session validation
+- `src/Common/Auth/MfaUtils.php` – Multi-factor authentication functionality
 
 ### Manual Code Review Findings
 
-[SETH – ADD MANUAL CODE REVIEW FINDINGS]
+#### Seth CR-01 – User Authentication and Credential Validation
 
-For each significant finding, include:
+- **Relevant CWE:** CWE-287 – Improper Authentication
+- **Related security scenario:** Unauthorized access and authentication
+- **Code reviewed:** `src/Common/Auth/AuthUtils.php`
+- **Description:** The `confirmUserPassword()` function performs multiple authentication checks before allowing a user to successfully authenticate. The code verifies that the username and password are not empty, confirms that the user exists and is active, verifies authentication and ACL group membership, retrieves the stored credential, validates the stored password hash, and verifies the supplied password against the stored hash.
+- **Security significance:** These controls reduce the risk that an unauthenticated, inactive, or improperly configured user could gain access to OpenEMR. Authentication is also tied to account and group status rather than relying solely on possession of a valid password.
+- **Status:** Control identified
+- **Potential risk:** High if these authentication controls were bypassed or incorrectly implemented because unauthorized users could potentially gain access to protected OpenEMR resources and sensitive healthcare information.
+- **Evidence:** `AuthUtils.php`, particularly the authentication checks in `confirmUserPassword()`.
 
-- Finding identifier/title
-- Relevant CWE(s)
-- Related security requirement/assurance claim when applicable
-- Description of the code/control reviewed
-- Security significance
-- Status
-- Potential risk
-- Evidence/source code
+#### Seth CR-02 – Failed-Login and Brute-Force Protection
+
+- **Relevant CWE:** CWE-307 – Improper Restriction of Excessive Authentication Attempts
+- **Related security scenario:** Unauthorized access and credential-guessing attacks
+- **Code reviewed:** `src/Common/Auth/AuthUtils.php`
+- **Description:** OpenEMR implements failed-login protections at both the user-account and IP-address levels. The authentication process checks failed-login counters before permitting additional authentication attempts, increments the appropriate counters after failed attempts, and can temporarily block further attempts after configured thresholds are reached. Authentication failures are also recorded through the audit logging system.
+- **Security significance:** These controls reduce the ability of an attacker to perform unrestricted password guessing or credential-stuffing attacks against OpenEMR accounts. Using both account-based and IP-based counters provides multiple layers of protection against repeated authentication attempts.
+- **Status:** Control identified; effectiveness is configuration dependent
+- **Potential risk:** High if failed-login protections are disabled or configured with ineffective thresholds. The relevant maximum-failed-login settings can disable these checks when configured as zero, so deployment configuration affects the strength of the protection.
+- **Evidence:** `AuthUtils.php`, including the user failed-login counter, IP failed-login counter, blocking logic, counter increments, and audit logging associated with unsuccessful authentication attempts.
+
+#### Seth CR-03 – Centralized Authorization and Default-Deny Access Control
+
+- **Relevant CWE:** CWE-862 – Missing Authorization
+- **Related security scenario:** Unauthorized access and authorization
+- **Code reviewed:** `src/Common/Acl/AclMain.php`
+- **Description:** OpenEMR implements centralized authorization checks through the `AclMain` class. The `aclCheckCore()` function determines whether a user has permission to access a specified protected resource. If no applicable ACL entries are found, the function denies access. The authorization logic also tracks explicit allow and deny results, with a denial taking precedence when determining the final access decision.
+- **Security significance:** Centralized authorization and default-deny behavior reduce the risk that authenticated users can access functions or information outside their assigned permissions. This is especially important for protecting sensitive patient records and administrative functions after a user has successfully authenticated.
+- **Status:** Control identified
+- **Potential risk:** High if application components fail to invoke the centralized ACL checks before providing access to protected resources. The reviewed ACL implementation provides authorization controls, but consistent use of those controls throughout OpenEMR remains important.
+- **Evidence:** `AclMain.php`, particularly the `aclCheckCore()` function, its default-deny behavior when no applicable ACL is found, and its handling of explicit allow and deny results.
+
+#### Seth CR-04 – Authenticated Session Validation and Expiration
+
+- **Relevant CWE:** CWE-613 – Insufficient Session Expiration
+- **Related security scenario:** Unauthorized access and session management
+- **Code reviewed:** `library/auth.inc.php`
+- **Description:** OpenEMR validates existing authenticated sessions before allowing continued access. The authentication logic calls `AuthUtils::authCheckSession()` for an already logged-in user. If the session fails validation, OpenEMR records the event, closes the session, and redirects the user to the login screen. The code also checks session expiration through `SessionTracker::isSessionExpired()` and forces logout when the configured timeout has been reached.
+- **Security significance:** Revalidating authenticated sessions and enforcing expiration reduce the risk that an invalid, stale, or expired session can continue to access protected OpenEMR resources. Destroying the session when validation fails also limits continued access after authentication state changes.
+- **Status:** Control identified
+- **Potential risk:** High if session validation or expiration controls were bypassed or improperly configured because an attacker with access to an authenticated session could potentially retain unauthorized access to sensitive OpenEMR resources.
+- **Evidence:** `auth.inc.php`, particularly the existing-session validation using `AuthUtils::authCheckSession()`, forced session closure after failed validation, and session-expiration enforcement using `SessionTracker::isSessionExpired()`.
+
+#### Seth CR-05 – MFA Verification and TOTP Replay Protection
+
+- **Relevant CWE:** CWE-294 – Authentication Bypass by Capture-Replay
+- **Related security scenario:** Unauthorized access and multi-factor authentication
+- **Code reviewed:** `src/Common/Auth/MfaUtils.php`
+- **Description:** OpenEMR supports multiple MFA methods, including TOTP and U2F. For TOTP authentication, the implementation validates the submitted code against the user's registered MFA secret and uses the TOTP time-step to prevent reuse of previously accepted codes. The database update records the last successfully used time-step and only accepts a new authentication attempt when its time-step is newer. The update is performed atomically so concurrent requests cannot successfully reuse the same valid TOTP code. Failed MFA challenges are also recorded and subject to MFA attempt blocking.
+- **Security significance:** MFA provides an additional authentication barrier if a user's password is compromised. Preventing reuse of previously accepted TOTP codes further reduces the risk that an attacker could capture a valid second-factor code and replay it to authenticate.
+- **Status:** Control identified
+- **Potential risk:** High if MFA verification or replay protection were bypassed because an attacker possessing compromised credentials and a captured second-factor token could potentially gain unauthorized access to protected OpenEMR resources.
+- **Evidence:** `MfaUtils.php`, particularly the TOTP verification logic, MFA challenge blocking, failed-challenge recording, and atomic `last_used_step` update used to prevent replay of previously accepted TOTP codes.
 
 ---
 
