@@ -81,6 +81,22 @@ Another anticipated challenge was distinguishing between proposed security requi
 - `library/auth.inc.php` – Authentication and session validation
 - `src/Common/Auth/MfaUtils.php` – Multi-factor authentication functionality
 
+### Anticipated Challenges
+
+One anticipated challenge was determining how OpenEMR implements authentication and authorization across multiple shared components rather than within a single file. Authentication, session validation, MFA, and authorization rely on separate utilities that work together to protect access to the application.
+
+Another challenge was distinguishing between the presence of a security control and evidence that the control is consistently enforced throughout OpenEMR. The review therefore focused on identifying and evaluating the relevant authentication, MFA, session-validation, and authorization mechanisms without assuming that the existence of a control guarantees its use across every application component.
+
+The scenario- and weakness-based review strategy helped address these challenges by narrowing the review to security-critical files associated with unauthorized access, authentication, MFA, session security, and authorization.
+
+### Relevant CWEs
+
+- CWE-287 – Improper Authentication
+- CWE-307 – Improper Restriction of Excessive Authentication Attempts
+- CWE-294 – Authentication Bypass by Capture-Replay
+- CWE-862 – Missing Authorization
+- CWE-613 – Insufficient Session Expiration
+
 ### Manual Code Review Findings
 
 #### Seth CR-01 – User Authentication and Credential Validation
@@ -137,6 +153,28 @@ Another anticipated challenge was distinguishing between proposed security requi
 - **Status:** Control identified
 - **Potential risk:** High if MFA verification or replay protection were bypassed because an attacker possessing compromised credentials and a captured second-factor token could potentially gain unauthorized access to protected OpenEMR resources.
 - **Evidence:** `MfaUtils.php`, particularly the TOTP verification logic, MFA challenge blocking, failed-challenge recording, and atomic `last_used_step` update used to prevent replay of previously accepted TOTP codes.
+
+### Summary of Key Findings
+
+| Finding | CWE | Potential Risk | Status |
+|---|---|---|---|
+| User Authentication and Credential Validation | CWE-287 | High | Control Identified |
+| Failed-Login and Brute-Force Protection | CWE-307 | High | Control Identified; Configuration Dependent |
+| Centralized Authorization and Default-Deny Access Control | CWE-862 | High | Control Identified |
+| Authenticated Session Validation and Expiration | CWE-613 | High | Control Identified |
+| MFA Verification and TOTP Replay Protection | CWE-294 | High | Control Identified |
+
+The manual review identified controls for credential validation, failed-login and brute-force protection, centralized authorization, authenticated session validation and expiration, and MFA replay protection. These controls work together to reduce the risk of unauthorized access rather than relying on a single authentication mechanism.
+
+Within the hypothetical healthcare environment, failures in these controls could expose sensitive patient information or allow unauthorized access to protected OpenEMR functionality. Some protections, particularly failed-login restrictions, are configuration dependent, and the presence of centralized security controls does not independently establish that every OpenEMR component invokes them consistently.
+
+### Automated Code Scanning
+
+**Selected tools:** Semgrep and Psalm
+
+[SETH – AUTOMATED SEMGREP/PSALM RESULTS NOT YET PROVIDED]
+
+[SETH – ADD LINKS TO AUTOMATED SCAN OUTPUTS WHEN AVAILABLE]
 
 ---
 
