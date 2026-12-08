@@ -366,11 +366,17 @@ Automated findings were treated as potential weaknesses requiring validation rat
 ### Mai Automated Scan Outputs
 
 - **Psalm:** Successfully executed through GitHub Actions.
-- **Semgrep:** Findings documented during the review. The previously supplied external output link is no longer available, so it is not included as evidence.
+  
 
 ![Mai Psalm Security Scan Workflow](Mai_Psalm_01_Workflow_Results.PNG)
 
 *Figure: GitHub Actions workflow showing Mai's successful Psalm security scan of OpenEMR. The workflow completed the Psalm scan, displayed the security results, uploaded results to GitHub, and reported 10 errors and 1 warning.*
+
+- **Semgrep:**
+  
+![Mai Semgrep Code Scanning](https://github.com/S3THs00/Group-Project-8420/blob/main/Mai-Semgrep%20Code%20Scanning%20Alert.png)
+
+*Figure: GitHub code scanning showing Mai's successful Semgrep security scan of OpenEMR. The workflow completed the Semgrep scan, displayed the security results, uploaded results to GitHub*
 
 ### Mai Summary of Key Findings
 
