@@ -1071,7 +1071,7 @@ The intended contribution includes proposed source-code modifications, supportin
 
 ## Jacob Linke
 
-ound access control verification, session/audit reliability, and repeatable security checks across OpenEMR's authentication and clinical data workflows. Building on the code review, this includes helping document clear authorization and session lifecycle expectations, verifying audit trail coverage for sensitive patient record access, and establishing low-friction static analysis workflows that can be run consistently alongside manual review.
+Jacob plans to support the team's efforts around access control verification, session/audit reliability, and repeatable security checks across OpenEMR's authentication and clinical data workflows. Building on the code review, this includes helping document clear authorization and session lifecycle expectations, verifying audit trail coverage for sensitive patient record access, and establishing low-friction static analysis workflows that can be run consistently alongside manual review.
 
 ## Erik Osmera
 
