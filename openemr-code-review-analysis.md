@@ -1065,7 +1065,7 @@ The intended contribution includes proposed source-code modifications, supportin
 
 ## Jacob Linke
 
-> **JACOB: Add your planned or ongoing OpenEMR contribution here.**
+ound access control verification, session/audit reliability, and repeatable security checks across OpenEMR's authentication and clinical data workflows. Building on the code review, this includes helping document clear authorization and session lifecycle expectations, verifying audit trail coverage for sensitive patient record access, and establishing low-friction static analysis workflows that can be run consistently alongside manual review.
 
 ## Erik Osmera
 
@@ -1156,12 +1156,12 @@ OpenEMR is well documented but very large, which made identifying the most relev
 ## Jacob Linke
 
 ### What did you learn?
+Inspecting the actual source code of a large open-source system like OpenEMR demonstrated how complex real-world security workflows are and why thoroughness is essential when drafting threat models and code review documentation. Although configuring static analysis tools posed environment challenges, combining automated scanning with systematic manual inspection proved to be a practical and effective strategy for security auditing.
 
-> **JACOB: Add your response here.**
 
 ### What did you find most useful?
 
-> **JACOB: Add your response here.**
+Structuring the review around a scenario based model was especially helpful for focusing on high-value security logic. Pairing line-level manual inspection with a lightweight Semgrep check in VS Code gave a practical baseline without getting bogged down in local PHP/Composer installation, which I tried unsuccessfully, while keeping clear scope notes made the findings easier to follow and verify.
 
 ---
 
@@ -1391,6 +1391,9 @@ Finally, the team's proposed hardware-backed MFA enhancement illustrates how the
 
 - Semgrep. **unlink-use Rule Search.**  
   https://semgrep.dev/r?q=php.lang.security.unlink-use.unlink-use
+
+- Semgrep. **VSCode Semgrep Extension**
+  https://docs.semgrep.dev/extensions/semgrep-vs-code
 
 - Psalm. **Psalm Documentation.**  
   https://psalm.dev/docs/
