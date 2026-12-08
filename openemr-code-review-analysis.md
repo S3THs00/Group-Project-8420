@@ -62,7 +62,7 @@ Another anticipated challenge was distinguishing between proposed security requi
 | CWE-89 | SQL Injection | Database interactions |
 | CWE-79 | Cross-Site Scripting (XSS) | Web application output |
 
-> **TEAM:** Finalize this 5–10 CWE team checklist after Mai/Jacob findings and automated scan results are available. Individual findings may reference additional CWEs when supported by their specific review.
+> **TEAM:** Finalize this 5–10 CWE team checklist after Mai/Jacob findings are available. Individual findings may reference additional CWEs when supported by their specific review.
 
 ---
 
@@ -172,9 +172,27 @@ Within the hypothetical healthcare environment, failures in these controls could
 
 **Selected tools:** Semgrep and Psalm
 
-[SETH – AUTOMATED SEMGREP/PSALM RESULTS NOT YET PROVIDED]
+Semgrep was successfully executed against the OpenEMR repository using the `security-audit` ruleset. The scan evaluated 7,944 Git-tracked files using 117 applicable rules and produced 212 findings requiring further review.
 
-[SETH – ADD LINKS TO AUTOMATED SCAN OUTPUTS WHEN AVAILABLE]
+The findings were grouped into four rule categories:
+
+| Findings | Semgrep Rule | Security Concern |
+|---:|---|---|
+| 94 | `unquoted-attribute-var` | Potential unsafe use of template variables in HTML attributes |
+| 72 | `var-in-href` | Potential unsafe use of template variables in hyperlinks |
+| 45 | `var-in-script-tag` | Potential cross-site scripting risk from template variables used in JavaScript contexts |
+| 1 | `missing-ssl-version` | Potentially insecure TLS protocol configuration |
+
+The Semgrep results were treated as potential security findings rather than confirmed vulnerabilities. A representative review was performed on `templates/portal/patient/onsite_document_list_view.html.twig`, which contained the largest concentration of findings at 22. The flagged JavaScript-context variables predominantly used OpenEMR's `js_escape` filter. This indicates that many of these alerts may represent false positives or risks already mitigated by application-specific escaping rather than confirmed instances of CWE-79 (Cross-Site Scripting).
+
+The remaining Semgrep finding identified a missing explicit `ssl_protocols` directive in `ci/nginx/nginx.conf`. Because this file is associated with the project's continuous-integration environment, the finding was not treated as evidence that a production OpenEMR deployment permits obsolete TLS protocols.
+
+Psalm was also selected because OpenEMR is primarily a PHP application. An attempt was made to configure Psalm in a separate analysis environment so that OpenEMR's project dependencies would not be modified. The scan could not be completed because the local PHP environment lacked required extensions and supporting dependencies, including `mbstring` and ZIP/unzip support. Rather than bypassing these requirements, the limitation was documented and Semgrep was retained as the successfully completed automated static-analysis scan.
+
+**Automated scan outputs:**
+
+- [Semgrep Full JSON Results](semgrep-results.json)
+- [Semgrep Findings Summary](semgrep-summary.txt)
 
 ---
 
@@ -343,11 +361,10 @@ Within the hypothetical healthcare environment, unauthorized access to patient r
 
 **Selected tools:** Semgrep and Psalm
 
-[TREY – AUTOMATED SEMGREP/PSALM RESULTS NOT YET PROVIDED]
-
-[TREY – ADD LINKS TO AUTOMATED SCAN OUTPUTS WHEN AVAILABLE]
+The team-level Semgrep scan and results are documented in the Automated Code Scanning section below.
 
 ---
+
 ## Jacob – Physician MFA
 
 ### Review Scope
@@ -474,23 +491,39 @@ Within the hypothetical healthcare operational environment, unauthorized access 
 
 ## Scanning Strategy
 
-The team selected Semgrep and Psalm for automated code scanning of the OpenEMR codebase. These tools will supplement the team's scenario- and weakness-based manual code review by identifying potential security and code-quality issues within the selected OpenEMR source code.
+The team selected Semgrep and Psalm for automated code scanning of the OpenEMR codebase. These tools were selected to supplement the team's scenario- and weakness-based manual code review by identifying potential security and code-quality issues within the OpenEMR source code.
 
-### Selected Automated Scanning Tools
+## Selected Automated Scanning Tools
 
 - **Semgrep**
 - **Psalm**
 
 ## Automated Scanning Results
 
-[TEAM – ADD SEMGREP RESULTS AFTER SCAN IS COMPLETED]
+Semgrep was successfully executed against the OpenEMR repository using the `security-audit` ruleset. The scan evaluated 7,944 Git-tracked files using 117 applicable rules and produced 212 findings requiring further review.
 
-[TEAM – ADD PSALM RESULTS AFTER SCAN IS COMPLETED]
+The 212 findings consisted of:
+
+- 94 `unquoted-attribute-var` findings
+- 72 `var-in-href` findings
+- 45 `var-in-script-tag` findings
+- 1 `missing-ssl-version` finding
+
+The first three categories represent potentially unsafe uses of template variables and are particularly relevant to CWE-79 (Cross-Site Scripting). These results were treated as potential findings rather than confirmed vulnerabilities.
+
+A representative review was performed on `templates/portal/patient/onsite_document_list_view.html.twig`, which contained 22 Semgrep findings. The reviewed JavaScript-context template variables predominantly used OpenEMR's `js_escape` filter. This suggests that many of these alerts may represent false positives or patterns mitigated by application-specific escaping.
+
+The remaining Semgrep finding identified a missing explicit `ssl_protocols` directive in `ci/nginx/nginx.conf`. Because the configuration is associated with the project's continuous-integration environment, the finding was not treated as evidence that production OpenEMR deployments necessarily permit obsolete TLS protocols.
+
+Psalm was selected as a second tool because OpenEMR is primarily a PHP application. An attempt was made to configure Psalm in an isolated analysis environment so the OpenEMR project dependencies would not be modified. The Psalm scan could not be completed because the local PHP environment lacked required extensions and supporting dependencies, including `mbstring` and ZIP/unzip support. The team documented this limitation rather than bypassing the dependency requirements.
+
+The automated review therefore demonstrates both the usefulness and limitations of static-analysis tools. Semgrep efficiently identified potentially risky code patterns across a large codebase, but manual review was necessary to determine whether individual alerts represented credible weaknesses or patterns already protected by application-specific security controls.
 
 ## Tool Outputs
 
-- **Semgrep:** [ADD LINK TO OUTPUT]
-- **Psalm:** [ADD LINK TO OUTPUT]
+- **Semgrep Full Results:** [semgrep-results.json](semgrep-results.json)
+- **Semgrep Summary:** [semgrep-summary.txt](semgrep-summary.txt)
+- **Psalm:** Scan not completed because of local PHP dependency and extension requirements.
 
 ---
 
@@ -528,11 +561,13 @@ The team selected Semgrep and Psalm for automated code scanning of the OpenEMR c
 
 The completed manual reviews show that OpenEMR contains important controls for authentication, failed-login protection, session validation, MFA, centralized authorization, SQL-injection protection, output encoding, and electronic-prescribing authorization. Several controls are configuration dependent or require additional verification to establish consistent enforcement across the application.
 
+The automated Semgrep scan additionally identified potentially unsafe template-variable usage and one TLS configuration concern. Manual review of representative template findings showed that application-specific escaping was present in the reviewed code, reinforcing that automated scanner findings should not automatically be classified as confirmed vulnerabilities.
+
 Within the hypothetical healthcare environment, failures in these controls could have significant consequences. Unauthorized access could expose sensitive patient information, compromise account security, or allow users to access functions outside their assigned permissions. Weaknesses affecting prescription functionality could also affect the integrity of clinical information and, in some circumstances, patient safety.
 
 The team's proposed hardware-backed MFA enhancement could reduce risks associated with compromised credentials, but it would not independently replace authorization, session security, recovery controls, secure data handling, or system-to-system authentication.
 
-[TEAM – UPDATE THIS SUMMARY AFTER MAI/JACOB FINDINGS AND AUTOMATED SCAN RESULTS ARE ADDED]
+[TEAM – UPDATE THIS SUMMARY AFTER MAI/JACOB FINDINGS ARE ADDED]
 
 ---
 
@@ -584,11 +619,15 @@ https://github.com/S3THs00/Group-Project-8420
 
 ### What did you learn?
 
-[SETH – ADD RESPONSE]
+I learned how much more manageable a security code review becomes when it is based on previously identified security scenarios and weaknesses. Instead of attempting to review the entire OpenEMR codebase, I was able to use our previous work involving authentication, MFA, authorization, and unauthorized access to identify the specific security-critical files and functions that needed to be examined.
+
+The review also helped me better understand how multiple security controls work together. Authentication alone does not protect the application. Failed-login protections, MFA, session validation, replay protection, and authorization checks all contribute to preventing unauthorized access. I also learned that automated scanning results need to be manually reviewed rather than automatically treated as confirmed vulnerabilities.
 
 ### What did you find most useful?
 
-[SETH – ADD RESPONSE]
+I found reviewing the actual OpenEMR source code and connecting it to the CWEs from our previous work most useful. It was helpful to see how concepts we discussed throughout the semester, such as default-deny authorization, brute-force protection, session expiration, and MFA replay protection, are implemented in a real-world application.
+
+I also found the scenario-based approach useful because OpenEMR is a large project. Using our previous security analysis to narrow the scope made it much easier to identify the portions of the codebase that were relevant to our project. Reviewing the Semgrep results was also useful because it demonstrated the importance of validating automated findings against the actual source code before classifying them as vulnerabilities.
 
 ---
 
@@ -649,13 +688,3 @@ Erik found the scenario-based approach particularly useful because it allowed th
 # References
 
 [TEAM – ADD FINAL REFERENCES USED DURING THE CODE REVIEW]
-
-Potential reference categories include:
-
-- OpenEMR source code
-- OpenEMR security documentation
-- OpenEMR MFA documentation
-- MITRE Common Weakness Enumeration (CWE)
-- Semgrep documentation
-- Psalm documentation
-- Previous CYBR-8420 team assignments
