@@ -210,6 +210,10 @@ Psalm was also selected because OpenEMR is primarily a PHP application. An attem
 - [Semgrep Full JSON Results](semgrep-results.json)
 - [Semgrep Findings Summary](semgrep-summary.txt)
 
+![Seth Semgrep Security Audit Scan Summary](Semgrep_01_Scan_Summary.PNG)
+
+*Figure: Seth's repository-wide Semgrep security-audit scan of OpenEMR. The scan evaluated 7,944 Git-tracked files using 117 applicable rules and reported 212 findings for manual review.*
+
 ---
 
 ## Mai Abdalla – Nurse Patient Search, Encounter Management, and Prescription Entry
