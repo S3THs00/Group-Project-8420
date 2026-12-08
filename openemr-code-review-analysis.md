@@ -669,7 +669,11 @@ Because unauthorized access to patient medical history exposes protected health 
 
 ### Jacob Automated Code Scanning
 
-> **JACOB: Add your completed automated scan results, tool used, significant findings, manual validation, and output/evidence link(s) here.**
+### Automated Code Scanning
+
+The Semgrep extension in Visual Studio Code was run against the reviewed standalone OpenEMR files (`AuthUtils.php`, `history.php`, `login.php`, and `globals.php`) and completed with **0 findings** reported in the VS Code Problems panel.
+
+Because these files were inspected as standalone copies outside a full OpenEMR repository checkout, automated rule matching provides a baseline check rather than full cross-file data-flow or runtime verification. Accordingly, findings `MR-01` through `MR-06` remain grounded in manual source inspection aligned with the DFD and STRIDE threat model, and items such as end-to-end MFA enforcement (`CWE-308`), session/cookie settings (`CWE-613`), authorization/IDOR coverage (`CWE-862`, `CWE-639`), and audit log completeness (`CWE-778`) still depend on manual code and configuration review.
 
 ---
 
